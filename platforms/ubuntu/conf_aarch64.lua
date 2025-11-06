@@ -91,6 +91,15 @@ platform = {
         irq_out_3 = {bind = "&gic_0.spi_in_544"};
     };
 
+    nvme_disk_0 = {
+        moduletype = "nvme_disk",
+        dylib_path = "nvme",
+        args = {"&platform.qemu_inst", "&platform.gpex_0"},
+        serial = "nvme_serial_001",
+        blob_file=top().."fw/Artifacts/nvme_disk.img",
+        max_ioqpairs = 64
+    };
+
     gic_0 =  {
         moduletype = "arm_gicv3",
         args = {"&platform.qemu_inst"},

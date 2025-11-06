@@ -1,0 +1,89 @@
+{
+    // See https://go.microsoft.com/fwlink/?LinkId=733558
+    // for the documentation about the tasks.json format
+    "version": "2.0.0",
+    "tasks": [
+        {
+            "label": "release - SSD platforms-vp conf_aarch64.lua",
+            "type": "shell",
+            "command": "build/release/platforms/platforms-vp -l platforms/ubuntu/conf_aarch64_ssd.lua",
+            "options": {
+                "cwd": "${workspaceFolder}"
+            },
+            "problemMatcher": [
+                "$gcc"
+            ]
+        },
+        {
+            "label": "release - platforms-vp conf_aarch64.lua",
+            "type": "shell",
+            "command": "build/release/platforms/platforms-vp -l platforms/ubuntu/conf_aarch64.lua",
+            "options": {
+                "cwd": "${workspaceFolder}"
+            },
+            "problemMatcher": [
+                "$gcc"
+            ]
+        },
+        {
+            "label": "release - cmake build qbox",
+            "type": "shell",
+            "command": "python3 scripts/build.py --build_type release",
+            "options": {
+                "cwd": "${workspaceFolder}"
+            },
+            "group": {
+                "kind": "build",
+                "isDefault": true
+            },
+            "problemMatcher": [
+                "$gcc"
+            ]
+        },
+        {
+            "label": "release - make only build qbox",
+            "type": "shell",
+            "command": "python3 scripts/build.py --build_type release --skip_cmake --no_delete",
+            "options": {
+                "cwd": "${workspaceFolder}"
+            },
+            "group": {
+                "kind": "build",
+                "isDefault": true
+            },
+            "problemMatcher": [
+                "$gcc"
+            ]
+        },
+        {
+            "label": "debug - cmake build qbox",
+            "type": "shell",
+            "command": "python3 scripts/build.py --build_type debug",
+            "options": {
+                "cwd": "${workspaceFolder}"
+            },
+            "group": {
+                "kind": "build",
+                "isDefault": true
+            },
+            "problemMatcher": [
+                "$gcc"
+            ]
+        },
+        {
+            "label": "debug - make only build qbox",
+            "type": "shell",
+            "command": "python3 scripts/build.py --build_type debug --skip_cmake --no_delete",
+            "options": {
+                "cwd": "${workspaceFolder}"
+            },
+            "group": {
+                "kind": "build",
+                "isDefault": true
+            },
+            "problemMatcher": [
+                "$gcc"
+            ]
+        },
+    ]
+}

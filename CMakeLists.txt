@@ -15,8 +15,8 @@ option(GS_ENABLE_LTO "Use LTO to build" OFF)
 option(GS_ENABLE_SANITIZERS "Enable ASan+UBSan" OFF)
 option(GS_ENABLE_SCUDO "Enable Scudo allocator" OFF)
 option(GS_ENABLE_TSAN "Enable Thread Sanitizer" OFF)
-option(GS_ENABLE_VIRCLRENDERER "Enable/Disable virclrenderer" ON)
-option(GS_ENABLE_VIRGLRENDERER "Enable/Disable virglrenderer" ON)
+option(GS_ENABLE_VIRCLRENDERER "Enable/Disable virclrenderer" OFF)
+option(GS_ENABLE_VIRGLRENDERER "Enable/Disable virglrenderer" OFF)
 option(WITHOUT_PYTHON_BINDER "without python binder model" OFF)
 option(QEMU_ENABLE_USB_REDIRECT "enable qemu usb redirect" OFF)
 
@@ -302,6 +302,76 @@ build_lua()
 if (NOT WITHOUT_QEMU)
 
     CPMAddPackage(
+        NAME pcie_model
+        GIT_REPOSITORY "https://github.com/Xilinx/pcie-model.git"
+        GIT_TAG "master"
+        GIT_SHALLOW TRUE
+    )
+
+    # TODO(jhieb) this feels kind of hacky? -- added fpic for now to create a shared library with the pcie-ctrl.o
+    file(WRITE ${pcie_model_SOURCE_DIR}/Makefile "
+#
+# libpcie Makefile
+#
+# TODO(jhieb) pass in the debug and optimization values?
+CFLAGS = -fPIC -g3 -O0
+CXXFLAGS = -fPIC -g3 -O0
+
+PCIE_MODEL_OBJS = tlm-modules/pcie-controller.o
+PCIE_MODEL_OBJS += tlm-modules/libpcie-callbacks.o
+
+CPPFLAGS += -I libpcie/src -I ./
+CPPFLAGS += -I../build/release/_deps/systemclanguage-src/src
+LDFLAGS += -L../build/release/_deps/systemclanguage-build/src
+LDLIBS += libpcie.a
+
+SC_APP_OBJS += $(PCIE_MODEL_OBJS)
+
+# Grab the libpcie.a rule
+-include libpcie/libpcie.mk
+
+all: libpcie
+
+libpcie: $(SC_APP_OBJS) libpcie.a $(CXX) $(LDFLAGS) -o $@ $(SC_APP_OBJS) $(LDLIBS)
+    
+    ")
+
+    execute_process(
+        COMMAND make
+        WORKING_DIRECTORY ${pcie_model_SOURCE_DIR}
+        RESULT_VARIABLE result
+        ERROR_VARIABLE error_output
+    )
+
+    if(result)
+        message(FATAL_ERROR "The command 'make' failed with the output error: \n${error_output}")
+    endif()
+
+    # TODO(jhieb) why isn't the pcie-controller.cc and callbacks part of the static library?
+    set(PCIE_TLM_SOURCES
+        ${pcie_model_SOURCE_DIR}/tlm-modules/pcie-controller.cc
+        ${pcie_model_SOURCE_DIR}/tlm-modules/libpcie-callbacks.cc
+    )
+    add_library(pcie_tlm_modules STATIC ${PCIE_TLM_SOURCES})
+
+    # Set include directories for the PCIe TLM modules
+    target_include_directories(pcie_tlm_modules PRIVATE
+        ${pcie_model_SOURCE_DIR}
+        ${pcie_model_SOURCE_DIR}/libpcie/src
+        ${systemclanguage_SOURCE_DIR}/src
+    )
+
+    # Link against SystemC
+    target_link_libraries(pcie_tlm_modules PRIVATE
+        SystemC::systemc
+        ${pcie_model_SOURCE_DIR}/libpcie.a
+    )
+
+    # Set compile options
+    target_compile_options(pcie_tlm_modules PRIVATE)
+
+
+    CPMAddPackage(
         NAME libslirp
         GIT_REPOSITORY https://gitlab.freedesktop.org/slirp/libslirp.git
         GIT_TAG v4.8.0
@@ -436,6 +506,8 @@ target_include_directories(
     $<BUILD_INTERFACE:${PROJECT_SOURCE_DIR}/systemc-components/common/include>
     $<INSTALL_INTERFACE:${CMAKE_INSTALL_PREFIX}>
     ${LIBELF_INCLUDE_DIR}
+    ${pcie_model_SOURCE_DIR}
+    ${pcie_model_SOURCE_DIR}/libpcie/src
     )
 
 target_link_libraries(${PROJECT_NAME} PUBLIC
@@ -447,6 +519,8 @@ target_link_libraries(${PROJECT_NAME} PUBLIC
         zip
         ${PYBIND11_EMBED}
         ${CMAKE_DL_LIBS}  
+        # ${pcie_model_SOURCE_DIR}/libpcie.a
+        pcie_tlm_modules
 )
 
 install(DIRECTORY "${CMAKE_CURRENT_SOURCE_DIR}/systemc-components" DESTINATION ${CMAKE_INSTALL_PREFIX})

@@ -301,6 +301,12 @@ AddressSpace::MemTxResult AddressSpace::write(uint64_t addr, const void* data, s
     ::MemTxResult qemu_res;
 
     qemu_attrs.secure = attrs.secure;
+    // TODO(Jhieb) just hacking at the moment if it's to the ITS.  Need to figure out how to pass this properly.
+    //qemu_attrs.requester_id = attrs.requester_id;
+    //if (addr >= 0x08080000 && addr < 0x80A0000){
+    qemu_attrs.requester_id = 0x8;
+    //}
+    
 
     qemu_res = m_int->exports().address_space_write(m_as, addr, qemu_attrs, data, size);
 

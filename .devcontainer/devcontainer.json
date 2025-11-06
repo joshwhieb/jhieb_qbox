@@ -1,0 +1,41 @@
+{
+    "name": "qbox Development Container",
+    "image": "ssd-docker-dev-local.boartifactory.micron.com/qbox/ubuntu:24.04.10",
+    "remoteUser": "ubuntu",
+    // Have to volume /dev to the container in order to create images via mkosi "-v /dev:/dev"
+    "runArgs": [ "--cap-add=SYS_PTRACE", "--cap-add=SYS_CHROOT", "--security-opt", "seccomp=unconfined", "--privileged", "-v", "/dev:/dev"],//"--device", "/dev/kvm", "--user=1000:1001"],
+    "hostRequirements": {
+        "cpus": 40,
+        "memory": "16gb",
+        "storage": "32gb"
+     },
+    "customizations": {
+        "vscode": {
+            "extensions": [
+                "eamodio.gitlens",
+                "GitHub.copilot",
+                "GitHub.copilot-chat",
+                "GitHub.vscode-pull-request-github",
+                "ms-python.debugpy",
+                "ms-python.isort",
+                "ms-python.python",
+                "ms-python.vscode-pylance",
+                "ms-vscode.cpptools",
+                "ms-vscode.cpptools-extension-pack",
+                "ms-vscode.cpptools-themes",
+                "ms-vscode.makefile-tools",
+                "ms-vscode-remote.remote-containers",
+                "Tsinghua-Hexin-Joint-Institute.gem5-slicc",
+                "VisualStudioExptTeam.vscodeintellicode"
+            ]
+        }
+    },
+    /*
+    "features": {
+        "ghcr.io/devcontainers/features/docker-in-docker:2": {},
+        "ghcr.io/devcontainers/features/github-cli:1": {},
+        "ghcr.io/devcontainers-contrib/features/actionlint:1": {},
+        "ghcr.io/devcontainers-contrib/features/vscode-cli:1": {}
+    },*/
+    //"onCreateCommand": "./.devcontainer/on-create.sh"
+}

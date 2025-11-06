@@ -23,8 +23,8 @@ CPMDeclarePackage(SCP
 # qemu (unversioned)
 CPMDeclarePackage(qemu
     NAME libqemu
-    GIT_REPOSITORY ${GREENSOCS_GIT}${QEMU_PATH_NAME}.git
-    GIT_TAG libqemu-v9.1-v0.21
+    GIT_REPOSITORY https://github.com/joshwhieb/quic_qemu.git
+    GIT_TAG micronqemu-v9.1-v0.20.1
     GIT_SUBMODULES CMakeLists.txt
     GIT_SHALLOW on
 )

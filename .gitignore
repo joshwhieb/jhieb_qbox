@@ -4,6 +4,13 @@ tags
 TAGS
 *~
 *.sw?
-.vscode
 .DS_Store
 __pycache__
+
+*.log
+mesa_qemu/
+systemc/
+amproto/
+linux/
+
+platforms/ubuntu/fw/Artifacts/
